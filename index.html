@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>С Новым Годом, Сашенька! ✨</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root{
+    --ink:        #881337; /* Темно-розовый для текста */
+    --ink-soft:   #9d4d6c;
+    --gold:       #fbbf24;
+    --gold-dark:  #d97706;
+    --silver:     #e2e8f0;
+    --pink-light: #fff1f2; /* Очень светлый розовый фон */
+    --pink-mid:   #fbcfe8; /* Нежно-розовый */
+    --pink-dark:  #db2777; /* Акцентный розовый */
+  }
+
+  html, body { height: 100%; }
+
+  body{
+    margin: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 22px 16px;
+    font-family: 'Nunito', system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    /* Фон сделаем зимним, но с легким розовым оттенком */
+    background: radial-gradient(circle at 50% 20%, #4c1d40 0%, #1e1b4b 100%);
+    overflow-x: hidden;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* ---------- Падающий снег ---------- */
+  .bg-snow{
+    position: fixed; inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bg-snow span{
+    position: absolute;
+    top: -10vh;
+    color: #fbcfe8;
+    animation-name: snowFall;
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+    will-change: transform, opacity;
+  }
+  @keyframes snowFall{
+    0%   { transform: translate3d(0,0,0) rotate(0deg);      opacity: 0; }
+    10%  { opacity: 0.8; }
+    90%  { opacity: 0.8; }
+    100% { transform: translate3d(0,120vh,0) rotate(360deg); opacity: 0; }
+  }
+
+  /* ---------- Обёртка ---------- */
+  .wrap{
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  /* Контейнер для открытки и подсказки поверх нее */
+  .card-container {
+    position: relative;
+  }
+
+  /* ---------- Сцена с открыткой ---------- */
+  .scene{
+    position: relative;
+    width: min(86vw, 380px, 65vh);
+    aspect-ratio: 4 / 5;
+    container-type: inline-size;
+    perspective: 1400px;
+  }
+
+  .card{
+    position: absolute;
+    inset: 0;
+    border-radius: 20px;
+    transform: rotateY(0deg);
+    transform-origin: 50% 50%;
+    will-change: transform;
+    cursor: pointer;
+    background: var(--pink-light);
+    overflow: hidden;
+    box-shadow: 
+      0 25px 50px -12px rgba(0,0,0,0.5),
+      inset 0 0 0 2px rgba(255,255,255,0.6); /* Белая окантовка подарка */
+  }
+
+  /* ---------- Страницы открытки ---------- */
+  .page{
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 10% 12%;
+    text-align: center;
+    opacity: 0;
+    visibility: hidden;
+    background: linear-gradient(135deg, #fff1f2 0%, #fce7f3 100%); /* Нежно-розовый градиент */
+  }
+  .page.active{ opacity: 1; visibility: visible; }
+
+  /* --- Стили для обложки (Подарочная упаковка) --- */
+  .page.cover {
+    padding-top: 20%;
+  }
+  
+  /* Вертикальная лента (розовая) */
+  .ribbon-v {
+    position: absolute;
+    top: 0; bottom: 0;
+    left: 50%; transform: translateX(-50%);
+    width: 50px;
+    background: linear-gradient(to right, var(--pink-mid) 0%, #fdf2f8 50%, var(--pink-mid) 100%);
+    box-shadow: 2px 0 8px rgba(0,0,0,0.08);
+    z-index: 1;
+  }
+  
+  /* Горизонтальная лента (розовая) */
+  .ribbon-h {
+    position: absolute;
+    top: 15%; left: 0; right: 0;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--pink-mid) 0%, #fdf2f8 50%, var(--pink-mid) 100%);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    z-index: 1;
+  }
+  
+  /* Бант (остается золотым) */
+  .bow {
+    position: absolute;
+    top: 15%; left: 50%; transform: translate(-50%, -50%);
+    width: 90px; height: 50px;
+    z-index: 2;
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.2));
+  }
+  .bow::before, .bow::after {
+    content: ''; position: absolute; top: 0; width: 45px; height: 45px;
+    border-radius: 50% 50% 0 50%;
+    background: var(--gold-dark);
+    border: 2px solid var(--gold);
+  }
+  .bow::before { left: 0; transform: rotate(-45deg); }
+  .bow::after { right: 0; transform: rotate(45deg); border-radius: 50% 50% 50% 0; }
+  
+  /* Узел банта */
+  .knot {
+    position: absolute;
+    top: 15%; left: 50%; transform: translate(-50%, -30%);
+    width: 24px; height: 24px;
+    background: #fef08a;
+    border-radius: 50%;
+    z-index: 3;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+
+  /* Заголовки и текст */
+  .page h1{
+    font-family: 'Caveat', cursive;
+    font-weight: 700;
+    font-size: 42px;
+    font-size: clamp(32px, 12cqw, 50px);
+    line-height: 1.1;
+    margin: 0;
+    color: var(--pink-dark); /* Темно-розовый текст */
+    position: relative; z-index: 2;
+    text-shadow: 0 2px 4px rgba(255,255,255,0.8);
+  }
+
+  .page h2{
+    font-family: 'Caveat', cursive;
+    font-weight: 700;
+    font-size: 32px;
+    font-size: clamp(26px, 8cqw, 36px);
+    margin: 0;
+    color: var(--pink-dark);
+  }
+
+  .page p{
+    margin: 0;
+    font-size: 16px;
+    font-size: clamp(13px, 4.2cqw, 17px);
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  /* ---------- Подсказка ПОВЕРХ открытки ---------- */
+  .overlay-hint {
+    position: absolute;
+    bottom: 8%; /* Размещаем внизу открытки */
+    left: 50%;
+    transform: translateX(-50%);
+    color: #94a3b8; /* Серый цвет */
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    white-space: nowrap;
+    z-index: 10;
+    pointer-events: none; /* Чтобы клик проходил сквозь подсказку на карточку */
+    animation: pulse 2s ease-in-out infinite;
+    text-shadow: 0 1px 2px rgba(255,255,255,0.8);
+  }
+  @keyframes pulse{
+    0%, 100% { opacity: .5; transform: translateX(-50%) scale(1); }
+    50%      { opacity: 1; transform: translateX(-50%) scale(1.05); }
+  }
+
+  /* --- Блок с фото --- */
+  .photo-frame{
+    flex: 0 0 auto;
+    width: 38cqw;
+    height: 38cqw;
+    min-width: 120px;
+    min-height: 120px;
+    max-width: 180px;
+    max-height: 180px;
+    border-radius: 50%;
+    border: 4px solid var(--silver);
+    background-color: #fff;
+    background-position: center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--ink-soft);
+    transition: all 0.3s ease;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+  }
+  
+  .photo-frame:hover{
+    transform: scale(1.05);
+    border-color: var(--gold);
+    box-shadow: 0 15px 25px rgba(251, 191, 36, 0.3);
+  }
+  
+  .photo-frame .plus{
+    font-size: 32px;
+    line-height: 1;
+    color: var(--gold-dark);
+  }
+  .photo-frame .lbl{
+    font-size: 12px;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  
+  /* Появление фото */
+  .photo-frame.has-photo{
+    border-color: var(--gold);
+    background-image: url('photo.jpg');
+    box-shadow: 0 0 20px rgba(251, 191, 36, 0.6);
+  }
+  .photo-frame.has-photo .plus,
+  .photo-frame.has-photo .lbl{ display: none; }
+
+  /* ---------- Навигация ---------- */
+  .nav{
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .arrow{
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 2px solid rgba(251, 191, 36, 0.4);
+    padding: 0;
+    background: rgba(255,255,255,0.1);
+    color: var(--gold);
+    font-size: 26px;
+    line-height: 1;
+    font-family: inherit;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    backdrop-filter: blur(5px);
+    transition: all 0.2s;
+  }
+  .arrow:hover:not(:disabled){ 
+    background: rgba(255,255,255,0.2); 
+    transform: scale(1.1);
+    color: #fef08a;
+  }
+  .arrow:disabled{ opacity: 0.2; cursor: default; }
+
+  .dots{ display: flex; gap: 8px; }
+
+  .dot{
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .dot.active{
+    width: 26px;
+    border-radius: 6px;
+    background: var(--gold);
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .bg-snow span, .overlay-hint{ animation: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-snow" id="bgSnow" aria-hidden="true"></div>
+
+<main class="wrap">
+  <div class="card-container">
+    <div class="scene">
+      <div class="card" id="card">
+
+        <!-- 1. Обложка (Подарок) -->
+        <section class="page active cover">
+          <div class="ribbon-v"></div>
+          <div class="ribbon-h"></div>
+          <div class="bow"></div>
+          <div class="knot"></div>
+          
+          <h1>С Новым<br>Годом,<br>Сашенька!</h1>
+        </section>
+
+        <!-- 2. Пожелания -->
+        <section class="page">
+          <h2>Волшебный праздник</h2>
+          <p>Пусть этот Новый год принесёт тебе столько же радости, сколько ты приносишь мне каждый день. Ты — моё главное чудо.</p>
+        </section>
+
+        <!-- 3. Пожелания -->
+        <section class="page">
+          <h2>Мои пожелания</h2>
+          <p>Желаю, чтобы все твои самые заветные мечты обязательно сбылись в новом году. А я обещаю помогать тебе в этом и всегда быть рядом.</p>
+        </section>
+
+        <!-- 4. Фото -->
+        <section class="page photo">
+          <h2>Наш момент</h2>
+          <div class="photo-frame" id="photoFrame" role="button" tabindex="0" aria-label="Показать фото">
+            <span class="plus">＋</span>
+            <span class="lbl">нажми</span>
+          </div>
+        </section>
+
+      </div>
+    </div>
+    
+    <!-- Подсказка поверх открытки (появляется только на 1-й странице) -->
+    <div class="overlay-hint" id="overlayHint">нажми, чтобы открыть ✨</div>
+  </div>
+
+  <nav class="nav" aria-label="Листание открытки">
+    <button class="arrow" id="prev" type="button" aria-label="Назад">‹</button>
+    <div class="dots" id="dots"></div>
+    <button class="arrow" id="next" type="button" aria-label="Вперёд">›</button>
+  </nav>
+</main>
+
+<script>
+(function () {
+  const card       = document.getElementById('card');
+  const pages      = Array.from(card.querySelectorAll('.page'));
+  const dotsWrap   = document.getElementById('dots');
+  const prevBtn    = document.getElementById('prev');
+  const nextBtn    = document.getElementById('next');
+  const photoFrame = document.getElementById('photoFrame');
+  const overlayHint= document.getElementById('overlayHint');
+
+  const total = pages.length;
+  let current   = 0;
+  let animating = false;
+  let swiped    = false;
+
+  /* ---------- Точки-индикаторы ---------- */
+  pages.forEach(function (_, i) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'dot';
+    b.setAttribute('aria-label', 'Страница ' + (i + 1));
+    b.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (i !== current) flip(i > current ? 1 : -1, i);
+    });
+    dotsWrap.appendChild(b);
+  });
+  const dots = Array.from(dotsWrap.children);
+
+  /* ---------- Отрисовка ---------- */
+  function render() {
+    pages.forEach(function (p, i) { p.classList.toggle('active', i === current); });
+    dots.forEach(function (d, i) { d.classList.toggle('active', i === current); });
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === total - 1;
+    
+    // Показываем подсказку только на первой странице
+    if (current === 0) {
+      overlayHint.style.display = 'block';
+    } else {
+      overlayHint.style.display = 'none';
+    }
+  }
+
+  /* ---------- Перелистывание (3D) ---------- */
+  function flip(dir, target) {
+    if (animating) return;
+
+    const next = (typeof target === 'number') ? target : current + dir;
+    if (next < 0 || next >= total || next === current) return;
+
+    animating = true;
+
+    const outAngle = dir > 0 ?  90 : -90;
+    const inAngle  = dir > 0 ? -90 :  90;
+
+    card.style.transition = 'transform .35s cubic-bezier(.55,.05,.75,.45)';
+    card.style.transform  = 'rotateY(' + outAngle + 'deg)';
+
+    setTimeout(function () {
+      current = next;
+      render();
+
+      card.style.transition = 'none';
+      card.style.transform  = 'rotateY(' + inAngle + 'deg)';
+      void card.offsetWidth;
+
+      card.style.transition = 'transform .45s cubic-bezier(.2,.65,.35,1)';
+      card.style.transform  = 'rotateY(0deg)';
+
+      setTimeout(function () { animating = false; }, 450);
+    }, 350);
+  }
+
+  /* ---------- Управление ---------- */
+  card.addEventListener('click', function () {
+    if (!swiped) flip(1);
+  });
+
+  prevBtn.addEventListener('click', function () { flip(-1); });
+  nextBtn.addEventListener('click', function () { flip(1); });
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') flip(1);
+    if (e.key === 'ArrowLeft')  flip(-1);
+  });
+
+  /* ---------- Свайпы ---------- */
+  let startX = 0, startY = 0;
+  card.addEventListener('touchstart', function (e) {
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    swiped = false;
+  }, { passive: true });
+
+  card.addEventListener('touchend', function (e) {
+    const dx = e.changedTouches[0].clientX - startX;
+    const dy = e.changedTouches[0].clientY - startY;
+
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+      swiped = true;
+      flip(dx < 0 ? 1 : -1);
+      setTimeout(function () { swiped = false; }, 500);
+    }
+  }, { passive: true });
+
+  /* ---------- Появление фото ---------- */
+  function revealPhoto(e) {
+    e.stopPropagation();
+    photoFrame.classList.add('has-photo');
+  }
+  
+  photoFrame.addEventListener('click', revealPhoto);
+  photoFrame.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      revealPhoto(e);
+    }
+  });
+
+  /* ---------- Фоновый снег ---------- */
+  const bg = document.getElementById('bgSnow');
+  const glyphs = ['❄', '✦', '❅', '❆'];
+
+  for (let i = 0; i < 25; i++) {
+    const s = document.createElement('span');
+    s.textContent = glyphs[i % glyphs.length];
+    s.style.left              = (Math.random() * 100) + '%';
+    s.style.fontSize          = (10 + Math.random() * 20) + 'px';
+    s.style.animationDuration = (8 + Math.random() * 12) + 's';
+    s.style.animationDelay    = (-Math.random() * 20) + 's';
+    bg.appendChild(s);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
